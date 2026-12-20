@@ -1,12 +1,17 @@
 <script setup>
 import Mark from './Mark.vue'
+import { useLanding } from './locales/index.ts'
+// Chrome around the illustration follows the reader's language; the
+// embeds themselves stay English, because that's what the bot actually
+// posts in Discord. Translating them would document a bot that doesn't
+// exist.
+const { t } = useLanding()
 </script>
 
 <template>
 <figure class="v-mock">
 	<figcaption class="sr-only">
-		An illustration of two things Rawnen posts: an automod report in a
-		modlog channel, and an anime lookup card shared into a channel.
+		{{ t.mockup.caption }}
 	</figcaption>
 
 	<div class="v-window v-window--modlog">
@@ -17,7 +22,7 @@ import Mark from './Mark.vue'
 		<div class="v-window__body">
 			<aside class="v-channels" aria-hidden="true">
 				<p class="v-server">the long table</p>
-				<p class="v-channel-group">Text channels</p>
+				<p class="v-channel-group">{{ t.mockup.channels }}</p>
 				<ul>
 					<li><span>#</span> general</li>
 					<li><span>#</span> anime</li>
@@ -35,7 +40,7 @@ import Mark from './Mark.vue'
 					<div class="v-message__main">
 						<p class="v-message__meta">
 							<strong>Rawnen</strong><span class="v-app">App</span>
-							<time>Today at 02:14</time>
+							<time>{{ t.mockup.today1 }}</time>
 						</p>
 
 						<div class="v-embed v-embed--automod">
@@ -86,7 +91,7 @@ import Mark from './Mark.vue'
 			<p class="v-feed__head"><span aria-hidden="true">#</span> anime</p>
 			<p class="v-slash">
 				<span class="v-avatar v-avatar--user" aria-hidden="true">m</span>
-				<strong>mira</strong> used <code>/anime info</code>
+				<strong>mira</strong> {{ t.mockup.used }} <code>/anime info</code>
 			</p>
 
 			<div class="v-message">
@@ -94,7 +99,7 @@ import Mark from './Mark.vue'
 				<div class="v-message__main">
 					<p class="v-message__meta">
 						<strong>Rawnen</strong><span class="v-app">App</span>
-						<time>Today at 21:03</time>
+						<time>{{ t.mockup.today2 }}</time>
 					</p>
 
 					<div class="v-embed v-embed--anime">
@@ -123,10 +128,7 @@ import Mark from './Mark.vue'
 						</p>
 						<p class="v-embed__footer">Data from MyAnimeList via Tenrai</p>
 					</div>
-					<p class="v-share-note">
-						Private by default. This one's here because mira passed
-						<code>share:true</code>.
-					</p>
+					<p class="v-share-note" v-html="t.mockup.shareNote"></p>
 				</div>
 			</div>
 		</div>

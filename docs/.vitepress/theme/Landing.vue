@@ -1,94 +1,79 @@
-<script setup>
+<script setup lang="ts">
 import DiscordMockup from './DiscordMockup.vue'
 import HeroCat from './HeroCat.vue'
 import Mark from './Mark.vue'
 import { site } from '../site.config.ts'
+import { pages, sections } from '../sections.ts'
+import { useLanding } from './locales/index.ts'
+
+// All copy lives in ./locales/{en,id,zh}.ts, one shape for three
+// languages, so a section can't quietly exist in English only. This
+// component owns layout and icons; links are stored unprefixed there
+// and get the locale here.
+const { locale, t, l, h } = useLanding()
+
+const icons = [
+  "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"m14.72 8.79-4.29 4.3-1.65-1.65a1 1 0 1 0-1.41 1.41l2.35 2.36a1 1 0 0 0 1.41 0l5-5a1.002 1.002 0 1 0-1.41-1.42ZM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16.001A8 8 0 0 1 12 20Z\"/></svg>",
+  "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z\"/></svg>",
+  "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M21.17 2.06A13.1 13.1 0 0 0 19 1.87a12.94 12.94 0 0 0-7 2.05 12.94 12.94 0 0 0-7-2 13.1 13.1 0 0 0-2.17.19 1 1 0 0 0-.83 1v12a1 1 0 0 0 1.17 1 10.9 10.9 0 0 1 8.25 1.91l.12.07h.11a.91.91 0 0 0 .7 0h.11l.12-.07A10.899 10.899 0 0 1 20.83 16 1 1 0 0 0 22 15V3a1 1 0 0 0-.83-.94ZM11 15.35a12.87 12.87 0 0 0-6-1.48H4v-10c.333-.02.667-.02 1 0a10.86 10.86 0 0 1 6 1.8v9.68Zm9-1.44h-1a12.87 12.87 0 0 0-6 1.48V5.67a10.86 10.86 0 0 1 6-1.8c.333-.02.667-.02 1 0v10.04Zm1.17 4.15a13.098 13.098 0 0 0-2.17-.19 12.94 12.94 0 0 0-7 2.05 12.94 12.94 0 0 0-7-2.05c-.727.003-1.453.066-2.17.19A1 1 0 0 0 2 19.21a1 1 0 0 0 1.17.79 10.9 10.9 0 0 1 8.25 1.91 1 1 0 0 0 1.16 0A10.9 10.9 0 0 1 20.83 20a1 1 0 0 0 1.17-.79 1 1 0 0 0-.83-1.15Z\"/></svg>",
+  "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M15.1 12.6 13 11.4V7a1 1 0 0 0-2 0v5a1 1 0 0 0 .5.9l2.6 1.5a1 1 0 1 0 1-1.8M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2m0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8\"/></svg>",
+  "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22 9.67a1 1 0 0 0-.86-.67l-5.69-.83L12.9 3a1 1 0 0 0-1.8 0L8.55 8.16 2.86 9a1 1 0 0 0-.81.68 1 1 0 0 0 .25 1l4.13 4-1 5.68a1 1 0 0 0 1.45 1.07L12 18.76l5.1 2.68c.14.08.3.12.46.12a1 1 0 0 0 .99-1.19l-1-5.68 4.13-4A1 1 0 0 0 22 9.67Zm-6.15 4a1 1 0 0 0-.29.89l.72 4.19-3.76-2a1 1 0 0 0-.94 0l-3.76 2 .72-4.19a1 1 0 0 0-.29-.89l-3-3 4.21-.61a1 1 0 0 0 .76-.55L12 5.7l1.88 3.82a1 1 0 0 0 .76.55l4.21.61-3 2.99Z\"/></svg>",
+  "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 13a1.5 1.5 0 0 0-1 2.6V17a1 1 0 0 0 2 0v-1.4a1.5 1.5 0 0 0-1-2.6m5-4V7A5 5 0 0 0 7 7v2a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7a3 3 0 0 0-3-3M9 7a3 3 0 0 1 6 0v2H9Zm9 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1Z\"/></svg>",
+]
+
+// Footer columns: the first three sections, then reference and legal
+// together, exactly as the English footer always grouped them.
+const footerColumns = [
+  { section: 0, keys: ['invite', 'permissions', 'firstSetup'] },
+  { section: 1, keys: ['automod', 'manual', 'modlog'] },
+  { section: 2, keys: ['lookup', 'seasons', 'discovery', 'watchlist', 'quiz'] },
+  { section: 3, keys: ['commands', 'privacy', 'terms'] },
+] as const
 </script>
 
 <template>
 <div class="v-home">
 <section class="v-hero">
 	<div class="v-hero__copy">
-		<p class="v-eyebrow v-hero__eyebrow">Discord bot · Moderation + anime</p>
+		<p class="v-eyebrow v-hero__eyebrow">{{ t.hero.eyebrow }}</p>
 		<h1 id="_top">
-			<span class="v-hero__line v-hero__line--chili">It won't ban anyone</span>
-			<span class="v-hero__line">without writing it down.</span>
+			<span class="v-hero__line v-hero__line--chili">{{ t.hero.line1 }}</span>
+			<span class="v-hero__line">{{ t.hero.line2 }}</span>
 		</h1>
-		<p class="v-hero__sub">
-			Rawnen moderates a server and looks after its anime habit, in one bot.
-			Automod quotes what it caught with the links defanged, a refusal names the
-			permission that's missing, and anime browsing answers privately until you
-			ask it to share.
-		</p>
+		<p class="v-hero__sub">{{ t.hero.sub }}</p>
 		<div class="v-hero__actions">
-			<a href="/getting-started/invite" class="v-btn v-btn--primary">Get started <span aria-hidden="true">→</span></a>
-			<a href="/moderation/automod" class="v-btn v-btn--outline">How automod works</a>
+			<a :href="l('/getting-started/invite')" class="v-btn v-btn--primary">{{ t.hero.primary }} <span aria-hidden="true">→</span></a>
+			<a :href="l('/moderation/automod')" class="v-btn v-btn--outline">{{ t.hero.secondary }}</a>
 		</div>
-		<p class="v-hero__note">
-			<span aria-hidden="true">//</span> the bot isn't public yet, so there's no invite
-			link to click
-		</p>
+		<p class="v-hero__note"><span aria-hidden="true">//</span> {{ t.hero.note }}</p>
 	</div>
 	<HeroCat class="v-hero__cat" />
 	<figure class="v-hero__banner">
 		<picture>
 			<source media="(max-width: 63.99rem)" srcset="/rawnen-warung-mobile.svg" width="768" height="512" />
-			<img src="/rawnen-warung-hero.svg" width="1328" height="512" fetchpriority="high" alt="Pixel art of a warung at night: a lit wooden stall serving one steaming bowl, a sleeping cat on the counter, lanterns, and a train crossing behind it." />
+			<img src="/rawnen-warung-hero.svg" width="1328" height="512" fetchpriority="high" :alt="t.hero.alt" />
 		</picture>
 	</figure>
 </section>
 <div class="v-landing">
 
 	<div class="v-stats">
-		<div class="v-stat">
-			<p class="v-stat__value">4</p>
-			<p class="v-stat__label">Automod rules, and that's the whole list. No caps filter, no intent
-				guessing.</p>
-		</div>
-		<div class="v-stat">
-			<p class="v-stat__value">9</p>
-			<p class="v-stat__label">Permissions in the invite. Administrator isn't one of them, and neither
-				is Manage Roles.</p>
-		</div>
-		<div class="v-stat">
-			<p class="v-stat__value">23</p>
-			<p class="v-stat__label">Slash commands across moderation, lookup, tracking, and games. No prefix
-				to collide with.</p>
-		</div>
-		<div class="v-stat">
-			<p class="v-stat__value">60<span>s</span></p>
-			<p class="v-stat__label">A quiz round. Long enough to read a synopsis, short enough to stay a game.</p>
+		<div v-for="s in t.stats" :key="s.value" class="v-stat">
+			<p class="v-stat__value">{{ s.value }}<span v-if="'suffix' in s">{{ s.suffix }}</span></p>
+			<p class="v-stat__label">{{ s.label }}</p>
 		</div>
 	</div>
 
 	<section class="v-section">
 		<div class="v-section__head">
-			<p class="v-eyebrow">The temperament</p>
-			<h2 id="one-rule-explains-most-of-the-rest">One rule explains most of the rest.</h2>
-			<p class="v-section__sub">Rawnen would rather refuse in plain words than act somewhere nobody's
-				looking.</p>
+			<p class="v-eyebrow">{{ t.temperament.eyebrow }}</p>
+			<h2 id="one-rule-explains-most-of-the-rest">{{ t.temperament.h2 }}</h2>
+			<p class="v-section__sub">{{ t.temperament.sub }}</p>
 		</div>
-
 		<div class="v-principles">
-			<div class="v-principle">
-				<p class="v-principle__label">Moderation</p>
-				<p><strong>Nothing happens without a record.</strong> Moderation commands
-					refuse to run until an admin has chosen a modlog channel, because a log
-					that quietly lands in public is worse than being made to choose. Automod
-					quotes what it caught with the links defanged, so a tired moderator at
-					2am can't click the phishing link the report is about. And when the bot
-					can't do something, it names the permission that's missing instead of
-					failing where nobody can see it fail.</p>
-			</div>
-			<div class="v-principle">
-				<p class="v-principle__label">Anime &amp; manga</p>
-				<p><strong>The same instinct, pointed the other way.</strong> Browsing
-					answers privately, so a channel doesn't fill up with other people's
-					searches, and <code>share:true</code> is how a result reaches everyone
-					on purpose. Ambiguous titles get a menu rather than a guess, explicit
-					titles follow Discord's own age-restricted flag on the channel, and
-					nothing posts on a schedule until an admin picks a channel and turns it
-					on.</p>
+			<div v-for="pr in t.temperament.principles" :key="pr.label" class="v-principle">
+				<p class="v-principle__label">{{ pr.label }}</p>
+				<p v-html="h(pr.html)"></p>
 			</div>
 		</div>
 		<DiscordMockup />
@@ -96,174 +81,48 @@ import { site } from '../site.config.ts'
 
 	<section class="v-section">
 		<div class="v-section__head v-section__head--center">
-			<p class="v-eyebrow">What's in the bot</p>
-			<h2 id="two-jobs-one-set-of-manners">Two jobs, one set of manners.</h2>
-			<p class="v-section__sub">Every feature below is documented from the code that runs it, including
-				the parts it deliberately doesn't do.</p>
+			<p class="v-eyebrow">{{ t.features.eyebrow }}</p>
+			<h2 id="two-jobs-one-set-of-manners">{{ t.features.h2 }}</h2>
+			<p class="v-section__sub">{{ t.features.sub }}</p>
 		</div>
-
 		<div class="v-cards">
-			<article class="v-card v-card--7 v-card--amber">
-				<div class="v-card__icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m14.72 8.79-4.29 4.3-1.65-1.65a1 1 0 1 0-1.41 1.41l2.35 2.36a1 1 0 0 0 1.41 0l5-5a1.002 1.002 0 1 0-1.41-1.42ZM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16.001A8 8 0 0 1 12 20Z"/></svg></div>
-				<p class="v-eyebrow">Automod</p>
-				<h3>It reads edits, too.</h3>
-				<p>Phishing links, profanity, mention spam, and message spam, scanned when
-					a message arrives and again when it's edited — so turning an old message
-					into a phishing link doesn't get around it. It's on by default, which is
-					exactly why the modlog is worth doing first.</p>
-				<div class="v-codes">
-					<code>phishing</code>
-					<code>mentions</code>
-					<code>spam</code>
-				</div>
-				<ul>
-					<li>Three report codes for four rules — <code>spam</code> covers profanity too, and the reason line tells them apart</li>
-					<li>Thresholds you can move per server, and a word list you can extend past the English default</li>
-					<li>Escalation that turns three violations in a day into a timeout, with a DM explaining why</li>
-					<li><code>delete_offending:false</code> turns it into a reporter, if you'd rather watch first</li>
-				</ul>
-				<a class="v-card__link" href="/moderation/automod">Read the automod docs <span>→</span></a>
-			</article>
-
-			<article class="v-card v-card--5 v-card--chili">
-				<div class="v-card__icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg></div>
-				<p class="v-eyebrow">Moderation</p>
-				<h3>One history, one modlog.</h3>
-				<p>Warns, kicks, bans, timeouts, and bulk deletion, all written down in the
-					same shape so the channel can be scanned for “what happened tonight” and
-					searched for one person's name.</p>
-				<ul>
-					<li>Moderators can't act sideways or upwards</li>
-					<li>Confirmations stay private; the person on the receiving end gets a DM that explains it</li>
-					<li>What doesn't get logged is documented too, audit-log hole included</li>
-				</ul>
-				<a class="v-card__link" href="/moderation/manual-moderation">Manual moderation <span>→</span></a>
-			</article>
-
-			<article class="v-card v-card--5 v-card--anime">
-				<div class="v-card__icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.17 2.06A13.1 13.1 0 0 0 19 1.87a12.94 12.94 0 0 0-7 2.05 12.94 12.94 0 0 0-7-2 13.1 13.1 0 0 0-2.17.19 1 1 0 0 0-.83 1v12a1 1 0 0 0 1.17 1 10.9 10.9 0 0 1 8.25 1.91l.12.07h.11a.91.91 0 0 0 .7 0h.11l.12-.07A10.899 10.899 0 0 1 20.83 16 1 1 0 0 0 22 15V3a1 1 0 0 0-.83-.94ZM11 15.35a12.87 12.87 0 0 0-6-1.48H4v-10c.333-.02.667-.02 1 0a10.86 10.86 0 0 1 6 1.8v9.68Zm9-1.44h-1a12.87 12.87 0 0 0-6 1.48V5.67a10.86 10.86 0 0 1 6-1.8c.333-.02.667-.02 1 0v10.04Zm1.17 4.15a13.098 13.098 0 0 0-2.17-.19 12.94 12.94 0 0 0-7 2.05 12.94 12.94 0 0 0-7-2.05c-.727.003-1.453.066-2.17.19A1 1 0 0 0 2 19.21a1 1 0 0 0 1.17.79 10.9 10.9 0 0 1 8.25 1.91 1 1 0 0 0 1.16 0A10.9 10.9 0 0 1 20.83 20a1 1 0 0 0 1.17-.79 1 1 0 0 0-.83-1.15Z"/></svg></div>
-				<p class="v-eyebrow">Lookup</p>
-				<h3>A menu, not a guess.</h3>
-				<p>Search anime, manga, characters, people, and studios, then drill into
-					episodes, staff, related entries, reviews, and trailers. When a title
-					could mean three things, the bot asks.</p>
-				<ul>
-					<li>Character results name the work each one is known from</li>
-					<li>Very long shows say where the episode list stopped, instead of ending quietly</li>
-					<li>Data from MyAnimeList via Tenrai, credited on every card</li>
-				</ul>
-				<a class="v-card__link" href="/anime-manga/lookup">Lookup and search <span>→</span></a>
-			</article>
-
-			<article class="v-card v-card--7 v-card--schedule">
-				<div class="v-card__icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.1 12.6 13 11.4V7a1 1 0 0 0-2 0v5a1 1 0 0 0 .5.9l2.6 1.5a1 1 0 1 0 1-1.8M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2m0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8"/></svg></div>
-				<p class="v-eyebrow">Tracking &amp; schedules</p>
-				<h3>Nothing posts until you ask it to.</h3>
-				<p>A watchlist of your own, seasons and a broadcast schedule with
-					countdowns in the reader's own time zone, and three scheduled posts that
-					stay off until an admin chooses a channel and switches each one on
-					separately.</p>
-				<ul>
-					<li>Follow notifications, a season digest, and an anime of the day</li>
-					<li>One post per title per slot, in a channel — not a DM per follower</li>
-					<li>Schedules group by Japanese broadcast day unless you say otherwise</li>
-				</ul>
-				<a class="v-card__link" href="/anime-manga/watchlist-and-alerts">Watchlists and alerts <span>→</span></a>
-			</article>
-
-			<article class="v-card v-card--6 v-card--quiz">
-				<div class="v-card__icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 9.67a1 1 0 0 0-.86-.67l-5.69-.83L12.9 3a1 1 0 0 0-1.8 0L8.55 8.16 2.86 9a1 1 0 0 0-.81.68 1 1 0 0 0 .25 1l4.13 4-1 5.68a1 1 0 0 0 1.45 1.07L12 18.76l5.1 2.68c.14.08.3.12.46.12a1 1 0 0 0 .99-1.19l-1-5.68 4.13-4A1 1 0 0 0 22 9.67Zm-6.15 4a1 1 0 0 0-.29.89l.72 4.19-3.76-2a1 1 0 0 0-.94 0l-3.76 2 .72-4.19a1 1 0 0 0-.29-.89l-3-3 4.21-.61a1 1 0 0 0 .76-.55L12 5.7l1.88 3.82a1 1 0 0 0 .76.55l4.21.61-3 2.99Z"/></svg></div>
-				<p class="v-eyebrow">Games</p>
-				<h3>Polls that survive a restart.</h3>
-				<p>A multiple-choice quiz with pictures the bot re-uploads itself, so they
-					don't vanish when a CDN has a bad day, plus a server leaderboard and
-					versus polls that keep counting through a restart because the votes live
-					in the database.</p>
-				<a class="v-card__link" href="/anime-manga/quiz-versus">Quiz and versus <span>→</span></a>
-			</article>
-
-			<article class="v-card v-card--6 v-card--manga">
-				<div class="v-card__icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 13a1.5 1.5 0 0 0-1 2.6V17a1 1 0 0 0 2 0v-1.4a1.5 1.5 0 0 0-1-2.6m5-4V7A5 5 0 0 0 7 7v2a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7a3 3 0 0 0-3-3M9 7a3 3 0 0 1 6 0v2H9Zm9 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1Z"/></svg></div>
-				<p class="v-eyebrow">Sharing &amp; explicit content</p>
-				<h3>Private is the default.</h3>
-				<p>Exploration answers only you, and sharing is a decision you make with <code>share:true</code>. Explicit titles follow Discord's age-restricted
-					flag on the channel you asked in — including in shared lists, where
-					somebody else pressing the buttons gets their own private copy.</p>
-				<a class="v-card__link" href="/anime-manga/explicit-content">How sharing works <span>→</span></a>
+			<article v-for="(c, i) in t.features.cards" :key="c.h3" class="v-card" :class="c.cls">
+				<div class="v-card__icon" v-html="icons[i]"></div>
+				<p class="v-eyebrow">{{ c.eyebrow }}</p>
+				<h3>{{ c.h3 }}</h3>
+				<p v-html="h(c.p)"></p>
+				<div v-if="'codes' in c && c.codes" class="v-codes"><code v-for="code in c.codes" :key="code">{{ code }}</code></div>
+				<ul v-if="c.items.length"><li v-for="item in c.items" :key="item" v-html="h(item)"></li></ul>
+				<a class="v-card__link" :href="l(c.link)">{{ c.linkText }} <span>→</span></a>
 			</article>
 		</div>
 	</section>
 
 	<section class="v-section">
 		<div class="v-section__head">
-			<p class="v-eyebrow">Starting out</p>
-			<h2 id="setup-is-short-the-order-matters-a-little">Setup is short. The order matters a little.</h2>
-			<p class="v-section__sub">Automod starts working the moment the bot joins, while manual moderation
-				waits for a modlog. That's the whole reason to do the modlog first rather
-				than eventually.</p>
+			<p class="v-eyebrow">{{ t.setup.eyebrow }}</p>
+			<h2 id="setup-is-short-the-order-matters-a-little">{{ t.setup.h2 }}</h2>
+			<p class="v-section__sub">{{ t.setup.sub }}</p>
 		</div>
-
 		<div class="v-steps">
-			<div class="v-step">
-				<p class="v-step__num">01</p>
-				<h3>Invite it, then lift the role</h3>
-				<p><a href="/getting-started/invite">The invite</a> asks for nine
-					permissions and Administrator isn't one of them. <a href="/getting-started/permissions">Permissions</a> explains each
-					one, including what still works if you grant only part of the set. Put the
-					bot's role above the roles you expect it to moderate, or Discord won't let
-					it act on them.</p>
-			</div>
-			<div class="v-step">
-				<p class="v-step__num">02</p>
-				<h3>Give it somewhere to write</h3>
-				<p>Make a staff-only channel and point the bot at it. It checks View Channel,
-					Send Messages, and Embed Links while you're still standing there, and names
-					any that are missing.</p>
-				<p class="v-step__cmd">/modlog set channel:#modlog</p>
-			</div>
-			<div class="v-step">
-				<p class="v-step__num">03</p>
-				<h3>Then tune it</h3>
-				<p><a href="/getting-started/first-setup">First setup</a> covers who counts
-					as a moderator, the automod defaults most servers change first, and the
-					optional anime channel. If you'd rather look around before automod deletes
-					anything, that's one command too.</p>
-				<p class="v-step__cmd">/modconfig automod show</p>
+			<div v-for="(s, i) in t.setup.steps" :key="s.h3" class="v-step">
+				<p class="v-step__num">0{{ i + 1 }}</p>
+				<h3>{{ s.h3 }}</h3>
+				<p v-html="h(s.html)"></p>
+				<p v-if="'cmd' in s && s.cmd" class="v-step__cmd">{{ s.cmd }}</p>
 			</div>
 		</div>
 	</section>
 
 	<section class="v-section">
 		<div class="v-section__head">
-			<p class="v-eyebrow">Where to go next</p>
-			<h2 id="start-from-the-question-you-have">Start from the question you have.</h2>
+			<p class="v-eyebrow">{{ t.next.eyebrow }}</p>
+			<h2 id="start-from-the-question-you-have">{{ t.next.h2 }}</h2>
 		</div>
-
 		<div class="v-rows">
-			<a class="v-row" href="/moderation/automod">
-				<p class="v-row__q">Setting up rules?</p>
-				<p class="v-row__a">Automod covers what each filter does and what it deliberately doesn't do,
-					and the modlog page shows what lands in the record.</p>
-				<span class="v-row__arrow">→</span>
-			</a>
-			<a class="v-row" href="/anime-manga/lookup">
-				<p class="v-row__q">Here for anime?</p>
-				<p class="v-row__a">Lookup and search is the main entry point. Watchlists covers tracking and
-					the scheduled posts, and explicit content explains why some genres only
-					show up in age-restricted channels.</p>
-				<span class="v-row__arrow">→</span>
-			</a>
-			<a class="v-row" href="/getting-started/permissions">
-				<p class="v-row__q">Who can run what?</p>
-				<p class="v-row__a">Discord's own permissions split moderation up by command. A whitelisted
-					role doesn't — it passes everything, bans included, and the page says so
-					before you use it.</p>
-				<span class="v-row__arrow">→</span>
-			</a>
-			<a class="v-row" href="/reference/commands">
-				<p class="v-row__q">Want exact syntax?</p>
-				<p class="v-row__a">Discord's own command picker is the accurate source for now, for the reason
-					in the panel below. The guides do show real commands where a task needs one.</p>
+			<a v-for="r in t.next.rows" :key="r.q" class="v-row" :href="l(r.link)">
+				<p class="v-row__q">{{ r.q }}</p>
+				<p class="v-row__a">{{ r.a }}</p>
 				<span class="v-row__arrow">→</span>
 			</a>
 		</div>
@@ -271,39 +130,23 @@ import { site } from '../site.config.ts'
 
 	<section class="v-section">
 		<div class="v-unfinished">
-			<p class="v-eyebrow">Before you rely on any of this</p>
-			<h2 id="two-parts-of-these-docs-aren-t-finished">Two parts of these docs aren't finished.</h2>
+			<p class="v-eyebrow">{{ t.unfinished.eyebrow }}</p>
+			<h2 id="two-parts-of-these-docs-aren-t-finished">{{ t.unfinished.h2 }}</h2>
 			<div class="v-unfinished__grid">
-				<div>
-					<h3>The command reference</h3>
-					<p>It's still a <a href="/reference/commands">placeholder</a>. It'll be
-						generated from the bot's own command definitions rather than written by
-						hand, and that pipeline hasn't been built, so there's deliberately no
-						hand-copied list here to go stale in the meantime.</p>
-				</div>
-				<div>
-					<h3>The legal pages</h3>
-					<p>The <a href="/legal/privacy">privacy policy</a> and <a href="/legal/terms">terms</a> are drafts with the facts filled in,
-						not finished legal text. They need a proper pass before the bot goes up
-						for Discord verification.</p>
-				</div>
-				<div>
-					<h3>The invite</h3>
-					<p>There isn't one. The bot isn't public yet, so the <a href="/getting-started/invite">invite page</a> describes the invite
-						— its scopes and its exact permissions integer — rather than linking to
-						something that doesn't exist.</p>
+				<div v-for="i in t.unfinished.items" :key="i.h3">
+					<h3>{{ i.h3 }}</h3>
+					<p v-html="h(i.html)"></p>
 				</div>
 			</div>
 		</div>
 	</section>
 
 	<section class="v-closing">
-		<h2 id="start-with-the-modlog">Start with <span>the modlog.</span></h2>
-		<p>It's one command, and it's the difference between a bot you can audit and one
-			that deletes messages into the void.</p>
+		<h2 id="start-with-the-modlog">{{ t.closing.before }}<span>{{ t.closing.accent }}</span></h2>
+		<p>{{ t.closing.p }}</p>
 		<div class="v-closing__actions">
-			<a class="v-btn v-btn--primary" href="/getting-started/first-setup">First setup <span aria-hidden="true">→</span></a>
-			<a class="v-btn v-btn--outline" href="/moderation/modlog">What an entry looks like</a>
+			<a class="v-btn v-btn--primary" :href="l('/getting-started/first-setup')">{{ t.closing.primary }} <span aria-hidden="true">→</span></a>
+			<a class="v-btn v-btn--outline" :href="l('/moderation/modlog')">{{ t.closing.secondary }}</a>
 		</div>
 	</section>
 
@@ -311,48 +154,19 @@ import { site } from '../site.config.ts'
 		<div class="v-footer__grid">
 			<div class="v-footer__brand">
 				<Mark :size="44" />
-				<p>Rawnen is a Discord bot for server moderation and anime &amp; manga.
-					These docs are written from the code that runs it.</p>
+				<p>{{ t.footer.brand }}</p>
 			</div>
-			<div>
-				<h3>Getting started</h3>
+			<div v-for="(col, ci) in footerColumns" :key="col.section">
+				<h3>{{ sections[col.section].label[locale] }}</h3>
 				<ul>
-					<li><a href="/getting-started/invite">Invite the bot</a></li>
-					<li><a href="/getting-started/permissions">Permissions</a></li>
-					<li><a href="/getting-started/first-setup">First setup</a></li>
-				</ul>
-			</div>
-			<div>
-				<h3>Moderation</h3>
-				<ul>
-					<li><a href="/moderation/automod">Automod</a></li>
-					<li><a href="/moderation/manual-moderation">Manual moderation</a></li>
-					<li><a href="/moderation/modlog">The modlog</a></li>
-				</ul>
-			</div>
-			<div>
-				<h3>Anime &amp; manga</h3>
-				<ul>
-					<li><a href="/anime-manga/lookup">Lookup and search</a></li>
-					<li><a href="/anime-manga/seasons-schedule">Seasons and schedule</a></li>
-					<li><a href="/anime-manga/discovery">Discovery</a></li>
-					<li><a href="/anime-manga/watchlist-and-alerts">Watchlists and alerts</a></li>
-					<li><a href="/anime-manga/quiz-versus">Quiz and versus</a></li>
-				</ul>
-			</div>
-			<div>
-				<h3>Reference</h3>
-				<ul>
-					<li><a href="/reference/commands">Command reference</a></li>
-					<li><a href="/legal/privacy">Privacy Policy</a></li>
-					<li><a href="/legal/terms">Terms of Service</a></li>
-					<li><a :href="site.github">Docs on GitHub</a></li>
+					<li v-for="k in col.keys" :key="k"><a :href="l(pages[k].path)">{{ pages[k][locale] }}</a></li>
+					<li v-if="ci === footerColumns.length - 1"><a :href="site.github">{{ t.footer.github }}</a></li>
 				</ul>
 			</div>
 		</div>
 		<div class="v-footer__legal">
-			<p>Anime and manga data from MyAnimeList via Tenrai.</p>
-			<p>The bot isn't public yet.</p>
+			<p>{{ t.footer.credit }}</p>
+			<p>{{ t.footer.status }}</p>
 		</div>
 	</footer>
 

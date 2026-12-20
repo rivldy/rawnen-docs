@@ -1,19 +1,11 @@
 /*
- * The homepage, which is dark in both themes.
- *
- * Kilo splits the same way: a near-black monospace homepage, and clean
- * documentation behind it. Making the docs follow the homepage into
- * monospace would be the wrong lesson to take from that site, and making
- * the homepage follow the docs into light mode would lose the thing that
- * made it worth copying.
- *
- * `:root:has(.v-landing)` re-points the tokens rather than restyling
- * components, which is why the header, search, and appearance switch come along
- * for free instead of leaving a light bar floating over a dark page.
+ * The homepage. The whole site is dark now, so this file no longer has to
+ * force a palette against the reader's theme — it only deepens a few
+ * tokens (nav and page become the same kluwek, so the banner fade has
+ * one colour to dissolve into) and styles the landing sections.
  */
 
-:root:has(.v-landing),
-:root:not(.dark):has(.v-landing) {
+:root:has(.v-landing) {
 	--sl-color-white: #f3dfb8;
 	--sl-color-gray-1: #e8d5b5;
 	--sl-color-gray-2: #dcc7a8;

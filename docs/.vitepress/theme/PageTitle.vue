@@ -11,16 +11,17 @@
  */
 import { computed } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { sectionFor } from '../sections.ts'
+import { localeFor, sectionFor } from '../sections.ts'
 
 const { frontmatter } = useData()
 const route = useRoute()
 const section = computed(() => sectionFor(route.path))
+const locale = computed(() => localeFor(route.path))
 </script>
 
 <template>
   <div v-if="frontmatter.title" class="v-page-title">
-    <p v-if="section" class="v-eyebrow">{{ section.label }}</p>
+    <p v-if="section" class="v-eyebrow">{{ section.label[locale] }}</p>
     <h1 id="_top">{{ frontmatter.title }}</h1>
     <p v-if="frontmatter.description" class="v-lead">{{ frontmatter.description }}</p>
   </div>

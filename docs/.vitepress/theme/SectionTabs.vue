@@ -10,21 +10,23 @@
  */
 import { computed } from 'vue'
 import { useRoute } from 'vitepress'
-import { sections, sectionFor } from '../sections.ts'
+import { localeFor, localePrefix, sections, sectionFor } from '../sections.ts'
 
 const route = useRoute()
 const active = computed(() => sectionFor(route.path))
+const locale = computed(() => localeFor(route.path))
+const tabsLabel = { en: 'Documentation sections', id: 'Bagian dokumentasi', zh: '文档分区' }
 </script>
 
 <template>
-  <nav class="v-tabs" aria-label="Documentation sections">
+  <nav class="v-tabs" :aria-label="tabsLabel[locale]">
     <ul>
       <li v-for="section in sections" :key="section.slug">
         <a
-          :href="section.href"
+          :href="localePrefix[locale] + section.href"
           :aria-current="section.slug === active?.slug ? 'true' : undefined"
           :class="{ 'is-active': section.slug === active?.slug }"
-        >{{ section.label }}</a>
+        >{{ section.label[locale] }}</a>
       </li>
     </ul>
   </nav>

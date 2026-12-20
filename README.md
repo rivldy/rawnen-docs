@@ -102,7 +102,25 @@ the title, and the frontmatter description as a lead paragraph, so a page's
 Markdown starts with its first real paragraph and `##` is the first heading
 level in the file.
 
-Docs are in English, since that's who the bot is made for.
+English is the root, and the whole site is also in Indonesian (`/id/`) and
+Mandarin (`/zh/`, Simplified), landing page included. Translated headings
+keep their English anchor ids explicitly, so every `#anchor` link works
+identically in all three languages and a heading can be reworded without
+breaking a link. The bot's own Discord output stays English everywhere,
+because that's what it actually posts. The Mandarin hasn't been read by a
+native speaker yet; the legal translations say the English version
+prevails if they disagree.
+
+A first-time visitor lands in the language their device asks for, on the
+same page they asked for. The inline script in `docs/.vitepress/language.ts`
+reads `navigator.languages` in order before the page paints, and it only
+redirects between pages that exist in the target language, so the 404 and
+unknown URLs are left alone. Picking a language by hand ends detection for
+good — an automatic redirect stores nothing, because a borrowed device
+shouldn't lock in the next person. Any `zh` gets Simplified, zh-TW included,
+while Malay deliberately isn't treated as Indonesian. Crawlers are skipped,
+and with JavaScript off or storage blocked the site is simply the static
+site it was.
 
 ## The command reference, and why it isn't here yet
 
@@ -189,14 +207,15 @@ noodle cream `#F3DFB8`, salted-egg amber `#E99B1F`, paper `#FBF4E6`, and
 sambal chili `#D94F26` as the main accent, with narutomaki pink, scallion
 green, and a deep ramen-bowl indigo kept to small per-feature notes. Shounen
 is the energy and seinen is the restraint, so the brights stay sparing
-rather than turning into a food blog. The homepage is dark in both themes,
-while the documentation follows the reader's theme and keeps its body text
-in a readable sans.
+rather than turning into a food blog. There's one theme, dark, and no
+switch: the landing used to stay dark while the toggle flipped the docs
+behind it, which read as a broken control, so Akbar had light mode removed
+entirely. `appearance: 'force-dark'` means a light OS preference or a
+stale stored preference can't bring it back.
 
 Chili red-orange on dark brown looks great and fails AA if you let it, so
-text doesn't use the brand hex. Sambal is 3.76:1 on paper, which only
-passes at large sizes, so links use `#b9340f` in light mode (5.39:1) and
-`#ffb08a` in dark (10.6:1), the primary button is `#c23c12` under white
+text doesn't use the brand hex. Links use `#ffb08a` (10.6:1), the primary
+button is `#c23c12` under white
 (5.32:1), and the exact chili appears where contrast isn't load-bearing.
 
 The theme extends VitePress's default theme through its slots and CSS
@@ -207,9 +226,11 @@ sidebar, and the mobile menu maintained by someone else.
   chrome. The `--sl-*` token names came over from the Starlight site on
   purpose, so the two designs stay easy to compare, and VitePress's `--vp-*`
   variables are mapped onto them.
-- `docs/.vitepress/theme/landing.css` is the homepage only. It re-points
-  tokens under `:root:has(.v-landing)`, which is why the header and search
-  come along instead of needing their own dark versions.
+- `docs/.vitepress/theme/landing.css` is the homepage only. It deepens a
+  few tokens under `:root:has(.v-landing)` so the banner fade has one
+  colour to dissolve into.
+- `docs/.vitepress/theme/locales/` holds the landing copy, one shape for
+  three languages, so a section can't quietly exist in English only.
 - `Layout.vue` wires the pieces into the default theme's slots: the warung
   cat and the DOCS label, the section tabs, the page title, and the 404.
 - `Mark.vue` is the only file that names the logo SVGs, so changing the
@@ -233,9 +254,11 @@ third-party requests.
 
 Two traps are worth knowing about. Local search only sees Markdown, and the
 homepage is a Vue component, so without the `_render` hook in `config.ts` the
-landing page simply wouldn't be in the index; the hook feeds the indexer the
-component's own template, which means the searchable words can't drift from
-the visible ones. And pnpm refuses to run dependency build scripts unless
+landing pages simply wouldn't be in the index; the hook feeds the indexer
+each locale's string dictionary, which means the searchable words can't
+drift from the visible ones. MiniSearch also splits on spaces by default,
+which would make a whole Chinese sentence one token, so the config gives
+it an `Intl.Segmenter` tokenizer. And pnpm refuses to run dependency build scripts unless
 they're allowed by name, so `pnpm-workspace.yaml` lists esbuild — its
 postinstall only checks that the platform binary runs and links the bin, but
 pnpm exits non-zero rather than warning, and a failing install on a fresh
