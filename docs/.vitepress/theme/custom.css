@@ -1,0 +1,705 @@
+/*
+ * Rawnen docs — design tokens and documentation chrome.
+ *
+ * The layout language borrows from kilo.ai (warm neutrals, monospace
+ * display type, hairline borders, uppercase eyebrow labels, one accent
+ * used sparingly), but the palette is the name: kluwek broth near-black
+ * brown from rawon, noodle cream and salted-egg amber from ramen, sambal
+ * chili as the main accent, and narutomaki pink, scallion green, and a
+ * deep ramen-bowl indigo kept to small per-feature notes. Shounen is the
+ * energy, seinen is the restraint, so the brights stay sparing.
+ *
+ * Chili red-orange on dark brown looks great and fails AA if you let it,
+ * so the text colours aren't the brand hex. #d94f26 is 3.49:1 on the
+ * light page and 4.96:1 on the dark one, which only passes at large
+ * sizes in light mode. Links and labels therefore use #b9340f in light
+ * (5.42:1) and #ffb08a in dark, the primary button is #c23c12 under
+ * white (5.32:1), and the exact chili appears where contrast isn't
+ * load-bearing — borders, glows, embed edges, the hero headline.
+ *
+ * Ported from the Starlight site, then renamed from Variance to Rawnen.
+ * The `--sl-*` names came across with the values, because renaming forty
+ * tokens to prove a point would have made the port harder to diff
+ * against the design it preserves. VitePress's own `--vp-*` variables
+ * are pointed at them further down.
+ */
+
+:root {
+	--v-chili: #d94f26;
+	--v-anime: #4d6fa3;
+	--v-manga: #6fa860;
+	--v-schedule: #7d9cc4;
+	--v-quiz: #ee8ca5;
+	--v-versus: #ff6b35;
+	--v-gold: #e99b1f;
+	--v-warning: #e99b1f;
+	--v-danger: #d94f26;
+	--v-success: #6fa860;
+
+	--v-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo,
+		Consolas, monospace;
+	--v-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+		Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+	/* Two header rows: chrome, then section tabs. `--vp-nav-height` has to
+	   cover both, because the sidebar, outline, and mobile local nav all
+	   measure their starting point from it. */
+	--v-header-top: 3.5rem;
+	--v-header-tabs: 2.5rem;
+	--vp-nav-height: calc(var(--v-header-top) + var(--v-header-tabs));
+	--vp-sidebar-width: 17.5rem;
+	--vp-layout-max-width: 96rem;
+	--vp-font-family-base: var(--v-sans);
+	--vp-font-family-mono: var(--v-mono);
+}
+
+@media (min-width: 960px) {
+	:root { --v-header-top: 3.75rem; }
+}
+
+/* ----------------------------------------------------------------- light */
+
+:root {
+	--sl-color-white: #241612; /* headings */
+	--sl-color-gray-1: #2f1e15;
+	--sl-color-gray-2: #4a3428; /* body */
+	--sl-color-gray-3: #6f5747; /* muted */
+	--sl-color-gray-4: #9a8269;
+	--sl-color-gray-5: #cdbb9c;
+	--sl-color-gray-6: #eee1cc;
+	--sl-color-gray-7: #f3ead9;
+	--sl-color-black: #fbf4e6; /* page */
+
+	--sl-color-text: var(--sl-color-gray-2);
+	--sl-color-bg: var(--sl-color-black);
+	--sl-color-bg-nav: #fbf4e6;
+	--sl-color-bg-sidebar: var(--sl-color-black);
+	--sl-color-bg-inline-code: #f0e4cf;
+	--sl-color-hairline: #e0cfb2;
+	--sl-color-hairline-light: #e6d8bf;
+	--sl-color-hairline-shade: #e0cfb2;
+	--sl-color-backdrop-overlay: rgba(47, 30, 21, 0.55);
+
+	--sl-color-accent-low: #fbe3d3;
+	--sl-color-accent: #c23c12;
+	--sl-color-accent-high: #8a2a0a;
+	--sl-color-text-accent: #b9340f;
+	--sl-color-bg-accent: #c23c12;
+	--sl-color-text-invert: #ffffff;
+
+	--v-surface: #ffffff;
+	--v-surface-raised: #f3ead9;
+	--v-table-head: #f0e6d3;
+	--v-active-bg: #fbe3d3;
+	--v-active-text: #8a2a0a;
+	--v-hover-bg: #f1e7d4;
+	--v-code-text: #7a2408;
+	--v-focus: #b9340f;
+	--v-dot: rgba(36, 22, 17, 0.08);
+
+	--sl-color-blue-low: #e3e9f2;
+	--sl-color-blue: #2e4a7a;
+	--sl-color-blue-high: #243a61;
+	--sl-color-purple-low: #fbe3d3;
+	--sl-color-purple: #c23c12;
+	--sl-color-purple-high: #8a2a0a;
+	--sl-color-orange-low: #fbe9cf;
+	--sl-color-orange: #8a5a08;
+	--sl-color-orange-high: #734a06;
+	--sl-color-red-low: #f9e0d8;
+	--sl-color-red: #a52e0d;
+	--sl-color-red-high: #84260a;
+	--sl-color-green-low: #e6ecd8;
+	--sl-color-green: #35602c;
+	--sl-color-green-high: #2c5124;
+
+	--sl-shadow-sm: 0 1px 2px rgba(47, 30, 21, 0.06);
+	--sl-shadow-md: 0 8px 24px rgba(47, 30, 21, 0.08);
+	--sl-shadow-lg: 0 24px 64px rgba(47, 30, 21, 0.14);
+}
+
+/* ------------------------------------------------------------------ dark */
+
+.dark {
+	--sl-color-white: #f3dfb8; /* headings */
+	--sl-color-gray-1: #e6d2b0;
+	--sl-color-gray-2: #dcc7a8; /* body */
+	--sl-color-gray-3: #b49a7e; /* muted */
+	--sl-color-gray-4: #7d6752;
+	--sl-color-gray-5: #524033;
+	--sl-color-gray-6: #2e2016;
+	--sl-color-black: #17100d; /* page */
+
+	--sl-color-text: var(--sl-color-gray-2);
+	--sl-color-bg: var(--sl-color-black);
+	--sl-color-bg-nav: #1a110c;
+	--sl-color-bg-sidebar: var(--sl-color-black);
+	--sl-color-bg-inline-code: #332419;
+	--sl-color-hairline: #3d2c20;
+	--sl-color-hairline-light: #463426;
+	--sl-color-hairline-shade: #3d2c20;
+	--sl-color-backdrop-overlay: rgba(15, 9, 6, 0.7);
+
+	--sl-color-accent-low: #3d1d10;
+	--sl-color-accent: #ff8a5c;
+	--sl-color-accent-high: #ffb08a;
+	--sl-color-text-accent: #ffb08a;
+	--sl-color-bg-accent: #c23c12;
+	--sl-color-text-invert: #1d110a;
+
+	--v-surface: #241810;
+	--v-surface-raised: #2e2016;
+	--v-table-head: #281b12;
+	--v-active-bg: #3d1d10;
+	--v-active-text: #ffd3bd;
+	--v-hover-bg: #2a1c13;
+	--v-code-text: #ffd3bd;
+	--v-focus: #ffb08a;
+	--v-dot: rgba(243, 229, 207, 0.07);
+
+	--sl-color-blue-low: #1a2233;
+	--sl-color-blue: #7d9cc4;
+	--sl-color-blue-high: #b9cbe4;
+	--sl-color-purple-low: #341a0e;
+	--sl-color-purple: #ff8a5c;
+	--sl-color-purple-high: #ffd3bd;
+	--sl-color-orange-low: #38250d;
+	--sl-color-orange: #e99b1f;
+	--sl-color-orange-high: #f7cf8a;
+	--sl-color-red-low: #3a1a10;
+	--sl-color-red: #ff8a5c;
+	--sl-color-red-high: #ffc9ae;
+	--sl-color-green-low: #1e2b18;
+	--sl-color-green: #6fa860;
+	--sl-color-green-high: #c4dfae;
+
+	--sl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+	--sl-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+	--sl-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+/* ------------------------------------------------- VitePress variable map */
+
+:root,
+.dark {
+	--vp-c-bg: var(--sl-color-bg);
+	--vp-c-bg-alt: var(--sl-color-bg);
+	--vp-c-bg-elv: var(--v-surface);
+	--vp-c-bg-soft: var(--v-surface-raised);
+	--vp-c-bg-mute: var(--v-hover-bg);
+	--vp-c-border: var(--sl-color-hairline-light);
+	--vp-c-divider: var(--sl-color-hairline);
+	--vp-c-gutter: var(--sl-color-hairline);
+	--vp-c-text-1: var(--sl-color-white);
+	--vp-c-text-2: var(--sl-color-gray-2);
+	--vp-c-text-3: var(--sl-color-gray-3);
+	--vp-c-brand-1: var(--sl-color-text-accent);
+	--vp-c-brand-2: var(--sl-color-text-accent);
+	--vp-c-brand-3: #c23c12;
+	--vp-c-brand-soft: var(--sl-color-accent-low);
+	--vp-c-default-1: var(--sl-color-gray-2);
+	--vp-c-default-2: var(--sl-color-gray-3);
+	--vp-c-default-3: var(--sl-color-gray-4);
+	--vp-c-default-soft: var(--v-hover-bg);
+	--vp-nav-bg-color: var(--sl-color-bg-nav);
+	--vp-nav-screen-bg-color: var(--sl-color-bg-nav);
+	--vp-local-nav-bg-color: var(--sl-color-bg-nav);
+	--vp-sidebar-bg-color: var(--sl-color-bg);
+	--vp-backdrop-bg-color: var(--sl-color-backdrop-overlay);
+	--vp-code-color: var(--v-code-text);
+	--vp-code-bg: var(--sl-color-bg-inline-code);
+	--vp-code-block-bg: #1a120c;
+	--vp-code-block-divider-color: #3d2c20;
+	--vp-code-line-height: 1.7;
+	--vp-code-font-size: 0.875rem;
+	--vp-code-copy-code-bg: #2e2016;
+	--vp-code-copy-code-hover-bg: #3d2c20;
+	--vp-code-copy-code-border-color: #524033;
+	--vp-code-copy-code-hover-border-color: #614c3c;
+	--vp-code-copy-copied-text-content: 'Copied';
+	--vp-shadow-1: var(--sl-shadow-sm);
+	--vp-shadow-2: var(--sl-shadow-sm);
+	--vp-shadow-3: var(--sl-shadow-md);
+	--vp-shadow-4: var(--sl-shadow-lg);
+	--vp-shadow-5: var(--sl-shadow-lg);
+	--vp-custom-block-font-size: 0.9375rem;
+	--vp-custom-block-code-font-size: 0.8125rem;
+}
+
+/* ----------------------------------------------------------------- basics */
+
+body {
+	font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+	-webkit-font-smoothing: antialiased;
+	background: var(--sl-color-bg);
+	color: var(--sl-color-text);
+}
+
+::selection {
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-white);
+}
+
+:focus-visible {
+	outline: 2px solid var(--v-focus);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px; height: 1px;
+	padding: 0; margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+.v-eyebrow {
+	font-family: var(--v-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--sl-color-text-accent);
+}
+
+/* ----------------------------------------------------------------- header */
+
+/* The bar is two rows tall, but its own contents belong in the top one.
+   VitePress sizes the container, the title, and the content body from
+   `--vp-nav-height`, so those three get pointed back at the chrome row. */
+.VPNavBar { background: var(--sl-color-bg-nav); }
+.VPNavBar .wrapper > .container,
+.VPNavBar .content-body { height: var(--v-header-top) !important; }
+.VPNavBarTitle .title { height: var(--v-header-top) !important; border-bottom: 0 !important; }
+.VPNavBar .title { height: var(--v-header-top) !important; }
+.VPNavBar .divider { display: none; }
+.VPNavBar.has-sidebar .title { background: transparent !important; }
+.VPNavBar .content-body { background: transparent !important; }
+
+/* VitePress centres the nav in the layout width and gives the sidebar its
+   own column on top of that. The old site ran the header edge to edge, so
+   the container does too. */
+.VPNavBar .wrapper > .container { max-width: 100% !important; }
+@media (min-width: 960px) {
+	.VPNavBar.has-sidebar .content {
+		padding-left: var(--vp-sidebar-width) !important;
+		padding-right: 1.5rem !important;
+	}
+	.VPNavBar.has-sidebar .title {
+		width: var(--vp-sidebar-width) !important;
+		padding: 0 1.5rem !important;
+	}
+}
+.VPNavBar .wrapper { padding: 0 1rem 0 1.5rem; }
+@media (min-width: 960px) {
+	.VPNavBar:not(.has-sidebar) .wrapper { padding: 0 1.5rem; }
+	.VPNavBar.has-sidebar .wrapper { padding: 0; }
+}
+
+.VPNavBarTitle .title {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	font-family: var(--v-mono);
+	font-size: 1.0625rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: var(--sl-color-white);
+	white-space: nowrap;
+}
+.v-brand__mark { color: var(--v-chili); flex: none; }
+.v-brand__docs {
+	font-family: var(--v-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+	border-inline-start: 1px solid var(--sl-color-hairline-light);
+	padding-inline-start: 0.625rem;
+	margin-inline-start: 0.125rem;
+}
+
+/* Search sits in the middle of the bar, not jammed against the icons.
+   Below desktop width it goes back to VitePress's icon button. */
+@media (min-width: 960px) {
+	.VPNavBarSearch {
+		flex: 0 1 26rem;
+		margin-inline: auto;
+		padding-left: 0 !important;
+	}
+	.VPNavBar .content-body { gap: 0.5rem; }
+}
+.DocSearch-Button {
+	border: 1px solid var(--sl-color-hairline-light) !important;
+	border-radius: 0.5rem;
+	background: var(--v-surface-raised) !important;
+	color: var(--sl-color-gray-3);
+	height: 2.25rem !important;
+}
+.DocSearch-Button:hover {
+	border-color: var(--sl-color-gray-4) !important;
+	color: var(--sl-color-white);
+}
+.DocSearch-Button-Placeholder { font-size: 0.875rem; font-weight: 400; }
+.DocSearch-Button-Keys { margin-left: auto; gap: 0.2rem; }
+.DocSearch-Button-Key {
+	font-family: var(--v-mono);
+	font-size: 0.6875rem;
+	background: var(--sl-color-bg);
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: 0.25rem;
+	color: var(--sl-color-gray-3);
+	padding: 0.05rem 0.3rem;
+	height: auto;
+	line-height: 1.4;
+}
+.VPSocialLink { color: var(--sl-color-gray-3); }
+.VPSocialLink:hover { color: var(--sl-color-white); }
+.VPSwitch { border: 1px solid var(--sl-color-hairline-light); background: var(--v-surface-raised); }
+
+/* Local search modal */
+.VPLocalSearchBox .shell {
+	background: var(--sl-color-bg-nav);
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: 0.75rem;
+}
+.VPLocalSearchBox .search-bar { border: 1px solid var(--sl-color-accent); border-radius: 0.5rem; }
+.VPLocalSearchBox .result { border-radius: 0.5rem; }
+.VPLocalSearchBox .result.selected { background: var(--v-hover-bg); border-color: var(--sl-color-accent); }
+
+/* ---------------------------------------------------------------- sidebar */
+
+.VPSidebar {
+	background: var(--sl-color-bg) !important;
+	border-right: 1px solid var(--sl-color-hairline);
+}
+.VPSidebar .curtain { background: var(--sl-color-bg-nav) !important; }
+@media (min-width: 960px) {
+	.VPSidebar { padding-top: var(--vp-nav-height) !important; width: var(--vp-sidebar-width) !important; padding-left: 1.5rem !important; padding-right: 1.25rem; }
+	.VPSidebar .curtain { top: calc(var(--vp-nav-height) * -1) !important; }
+}
+.VPSidebarNav .nav { padding-top: 1.5rem; }
+
+/* Group labels: small, mono, uppercase, widely tracked. */
+.VPSidebarItem.level-0 { padding-bottom: 1.5rem; }
+.VPSidebarItem.level-0 > .item > .text {
+	font-family: var(--v-mono);
+	font-size: 0.6875rem !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3) !important;
+	padding: 0.35rem 0.625rem;
+	line-height: 1.5;
+}
+.VPSidebarItem .caret { color: var(--sl-color-gray-4); width: 28px; height: 28px; }
+.VPSidebarItem.level-0 > .items { padding-left: 0 !important; border-left: 0 !important; }
+
+.VPSidebarItem.level-1 > .item { border-radius: 0.375rem; }
+.VPSidebarItem.level-1 .link {
+	border-radius: 0.375rem;
+	padding: 0.4rem 0.625rem;
+}
+.VPSidebarItem.level-1 .text {
+	font-size: 0.875rem;
+	line-height: 1.45;
+	padding: 0;
+	font-weight: 400;
+	color: var(--sl-color-gray-2);
+}
+.VPSidebarItem.level-1 .link:hover { background: var(--v-hover-bg); }
+.VPSidebarItem.level-1 .link:hover .text { color: var(--sl-color-white) !important; }
+.VPSidebarItem.level-1.is-active > .item .link { background: var(--v-active-bg); }
+.VPSidebarItem.level-1.is-active > .item .link .text {
+	color: var(--v-active-text) !important;
+	font-weight: 600;
+}
+.VPSidebarItem .indicator { display: none; }
+
+/* ---------------------------------------------------------- page content */
+
+.VPDoc.has-aside .content-container { max-width: 46rem !important; }
+.VPDoc .content-container { max-width: 46rem; }
+@media (min-width: 1280px) {
+	.VPDoc .aside { max-width: 16rem; padding-left: 3rem; }
+	.VPDoc .aside-container, .VPDoc .aside-curtain { width: 13rem; }
+}
+.VPDoc { padding-top: 2rem; }
+@media (min-width: 960px) { .VPDoc { padding-top: 2.5rem; } }
+
+.vp-doc {
+	font-size: 1rem;
+	line-height: 1.7;
+	color: var(--sl-color-text);
+}
+.vp-doc p, .vp-doc li { line-height: 1.7; }
+.vp-doc :is(h2, h3, h4) {
+	color: var(--sl-color-white);
+	letter-spacing: -0.015em;
+}
+.vp-doc h2 {
+	font-size: 1.625rem;
+	font-weight: 650;
+	margin: 2.75rem 0 1rem;
+	padding-top: 1.75rem;
+	border-top: 1px solid var(--sl-color-hairline);
+	line-height: 1.3;
+}
+.vp-doc h3 { font-size: 1.1875rem; font-weight: 650; margin: 2rem 0 0.75rem; }
+.vp-doc h4 { font-size: 1rem; font-weight: 650; }
+.vp-doc .header-anchor { color: var(--sl-color-text-accent); font-weight: 500; }
+.vp-doc a {
+	color: var(--sl-color-text-accent);
+	font-weight: 400;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--sl-color-text-accent) 40%, transparent);
+	text-underline-offset: 0.18em;
+}
+.vp-doc a:hover { color: var(--sl-color-text-accent); text-decoration-color: currentColor; }
+.vp-doc strong { color: var(--sl-color-white); font-weight: 650; }
+.vp-doc blockquote {
+	border-left: 2px solid var(--sl-color-gray-5);
+	color: var(--sl-color-gray-3);
+}
+.vp-doc hr { border-top: 1px solid var(--sl-color-hairline); }
+.vp-doc li::marker { color: var(--sl-color-gray-4); }
+
+/* Inline code reads as a chip, not as highlighted prose. */
+.vp-doc :not(pre) > code {
+	font-family: var(--v-mono);
+	font-size: 0.8125em;
+	font-weight: 500;
+	color: var(--v-code-text);
+	background: var(--sl-color-bg-inline-code);
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: 0.25rem;
+	padding: 0.1rem 0.32rem;
+	overflow-wrap: anywhere;
+}
+
+/* Tables: faint warm header, hairlines, no zebra. VitePress wraps the
+   table in nothing, so the table itself scrolls. */
+.vp-doc table {
+	display: block;
+	overflow-x: auto;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.5rem;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: 0.9063rem;
+	line-height: 1.6;
+	margin: 1.25rem 0;
+}
+.vp-doc thead { background: var(--v-table-head); }
+.vp-doc tr { background: transparent !important; border-top: 0; }
+.vp-doc tr:nth-child(2n) { background: transparent !important; }
+.vp-doc th {
+	font-family: var(--v-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-2);
+	text-align: left;
+	background: var(--v-table-head);
+}
+.vp-doc :is(th, td) {
+	border: 0;
+	border-bottom: 1px solid var(--sl-color-hairline);
+	padding: 0.625rem 1rem;
+}
+.vp-doc tbody tr:last-child td { border-bottom: 0; }
+/* A settings table on a phone scrolls sideways rather than breaking
+   `max_messages` across two lines. */
+.vp-doc table code { white-space: nowrap; }
+@media (max-width: 36rem) {
+	.vp-doc table { font-size: 0.8438rem; }
+	.vp-doc :is(th, td) { padding: 0.5625rem 0.625rem; }
+	.vp-doc table code { font-size: 0.75rem; padding-inline: 0.25rem; }
+}
+
+/* Callouts: 3px edge, tinted surface, small mono label. Starlight's
+   note/caution/danger became VitePress's info/warning/danger. */
+.vp-doc .custom-block {
+	border-radius: 0.5rem;
+	padding: 1rem 1.125rem;
+	color: var(--sl-color-text);
+	border: 1px solid color-mix(in srgb, var(--v-block) 28%, transparent);
+	border-left: 3px solid var(--v-block);
+	background: var(--v-block-bg);
+	margin: 1.5rem 0;
+}
+.vp-doc .custom-block.info { --v-block: var(--sl-color-blue); --v-block-bg: var(--sl-color-blue-low); --v-block-title: var(--sl-color-blue-high); }
+.vp-doc .custom-block.tip { --v-block: var(--sl-color-green); --v-block-bg: var(--sl-color-green-low); --v-block-title: var(--sl-color-green-high); }
+.vp-doc .custom-block.warning { --v-block: var(--sl-color-orange); --v-block-bg: var(--sl-color-orange-low); --v-block-title: var(--sl-color-orange-high); }
+.vp-doc .custom-block.danger { --v-block: var(--sl-color-red); --v-block-bg: var(--sl-color-red-low); --v-block-title: var(--sl-color-red-high); }
+.vp-doc .custom-block .custom-block-title {
+	font-family: var(--v-mono);
+	font-size: 0.75rem;
+	font-weight: 650;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	line-height: 1.5;
+	color: var(--v-block-title);
+	margin-bottom: 0.5rem;
+}
+.vp-doc .custom-block p { font-size: 0.9375rem; margin: 0.5rem 0; }
+.vp-doc .custom-block p:first-of-type { margin-top: 0; }
+.vp-doc .custom-block a { color: var(--sl-color-text-accent); }
+.vp-doc .custom-block code { color: var(--v-code-text); background: var(--sl-color-bg-inline-code); }
+
+/* Code blocks stay dark in both themes (see `markdown.theme` in config). */
+.vp-doc div[class*='language-'] {
+	border: 1px solid #3d2c20;
+	border-radius: 0.5rem;
+	background: #1a120c;
+	margin: 1.25rem 0;
+}
+.vp-doc div[class*='language-'] pre { font-family: var(--v-mono); padding: 1rem 0; }
+.vp-doc div[class*='language-'] code { font-family: var(--v-mono); padding: 0 1.125rem; }
+.vp-doc div[class*='language-'] > span.lang { display: none; }
+.vp-doc div[class*='language-'] > button.copy {
+	border-radius: 0.375rem;
+	width: 32px; height: 32px;
+	top: 8px; right: 8px;
+	opacity: 0;
+}
+.vp-doc div[class*='language-']:hover > button.copy,
+.vp-doc div[class*='language-'] > button.copy:focus { opacity: 1; }
+
+/* ------------------------------------------------------- table of contents */
+
+.VPDocAsideOutline .content {
+	border-left: 0;
+	padding-left: 0;
+	font-size: 0.8125rem;
+}
+.VPDocAsideOutline .outline-title {
+	font-family: var(--v-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+	line-height: 1.5;
+	margin-bottom: 0.875rem;
+}
+.VPDocAsideOutline .outline-marker { display: none; }
+.VPDocOutlineItem.root { border-left: 1px solid var(--sl-color-hairline); padding-left: 0; }
+.VPDocOutlineItem .outline-link {
+	display: block;
+	padding: 0.3rem 0 0.3rem 1rem;
+	margin-left: -1px;
+	border-left: 1px solid transparent;
+	font-size: 0.8125rem;
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--sl-color-gray-3);
+	white-space: normal;
+}
+.VPDocOutlineItem .outline-link:hover { color: var(--sl-color-white); }
+.VPDocOutlineItem .outline-link.active {
+	color: var(--sl-color-text-accent);
+	border-left-color: var(--sl-color-accent);
+	font-weight: 600;
+}
+.VPDocOutlineItem li { padding-left: 0; }
+.VPDocOutlineItem .VPDocOutlineItem { padding-left: 0; }
+.VPDocOutlineItem .VPDocOutlineItem .outline-link { padding-left: 1.75rem; }
+
+/* -------------------------------------------------------------- pagination */
+
+.VPDocFooter { margin-top: 3rem; }
+.VPDocFooter .prev-next {
+	border-top: 0;
+	padding-top: 0;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+}
+.VPDocFooter .pager-link {
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.5rem;
+	background: var(--v-surface);
+	box-shadow: none;
+	padding: 1rem 1.125rem;
+	display: block;
+	height: 100%;
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+.VPDocFooter .pager-link:hover { border-color: var(--sl-color-accent); background: var(--v-hover-bg); }
+.VPDocFooter .pager-link .desc {
+	font-family: var(--v-mono);
+	font-size: 0.6875rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+.VPDocFooter .pager-link.prev .desc::before { content: '← '; color: var(--sl-color-accent); }
+.VPDocFooter .pager-link.next .desc::after { content: ' →'; color: var(--sl-color-accent); }
+.VPDocFooter .pager-link .title {
+	display: block;
+	margin-top: 0.35rem;
+	font-family: var(--v-sans);
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--sl-color-white);
+}
+.VPDocFooter .pager-link.next { text-align: right; }
+@media (max-width: 40rem) {
+	.VPDocFooter .prev-next { grid-template-columns: 1fr; }
+}
+
+/* Mobile chrome: the local nav is the menu bar under the tabs. */
+.VPLocalNav {
+	background: var(--sl-color-bg-nav);
+	border-bottom: 1px solid var(--sl-color-hairline);
+}
+.VPLocalNav .menu-text { font-family: var(--v-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.VPFooter { display: none; }
+
+/* The layout runs edge to edge at every width, the way the old site did,
+   rather than centring itself in VitePress's 1440px measure. */
+@media (min-width: 1440px) {
+	.VPContent.has-sidebar {
+		padding-right: 0 !important;
+		padding-left: var(--vp-sidebar-width) !important;
+	}
+	.VPSidebar { padding-left: 1.5rem !important; width: var(--vp-sidebar-width) !important; }
+	.VPLocalNav.has-sidebar { padding-left: var(--vp-sidebar-width) !important; }
+}
+
+/* The tabs anchor to the bar itself, so nothing between them and it may
+   be positioned. */
+.VPNavBar .wrapper, .VPNavBar .wrapper > .container, .VPNavBar .content, .VPNavBar .content-body { position: static !important; }
+.VPNavBar { position: relative; border-bottom: 1px solid var(--sl-color-hairline); }
+@media (min-width: 960px) {
+	.VPDoc { padding-top: 1.75rem; }
+	.VPDoc .aside-container { padding-top: calc(var(--vp-nav-height) + 2.5rem) !important; }
+}
+.VPNavBarSearch #local-search { width: 100%; }
+.DocSearch-Button { width: 100%; justify-content: flex-start; }
+.DocSearch-Button-Keys { margin-left: auto; }
+.VPNavBarAppearance::before, .VPNavBarSocialLinks::before { display: none !important; }
+.VPNavBarHamburger { height: var(--v-header-top) !important; }
+@media (max-width: 767px) {
+	.DocSearch-Button { width: 2.5rem; justify-content: center; padding: 0; }
+	.VPNavBarSearch { margin-left: auto; }
+}
+.VPNavScreen { background: var(--sl-color-bg-nav); top: var(--vp-nav-height) !important; }
+.VPNavBar, .VPNavBar:not(.home), .VPNavBar.home { background: var(--sl-color-bg-nav) !important; }
+.VPSidebarGroup { border-top: 0 !important; padding-top: 0 !important; }
