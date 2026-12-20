@@ -661,3 +661,114 @@ html[lang^='zh'] :is(h1, .v-landing h2, .v-card h3, .vp-doc h2, .vp-doc h3) {
 	letter-spacing: 0;
 }
 html[lang^='zh'] .vp-doc { line-height: 1.8; }
+
+/* ---------------------------------------------- phone panel (hamburger) */
+
+/* The panel behind the top-right button holds exactly two things: the
+   language switcher and GitHub. Navigation lives in the section tabs
+   and, on inner pages, the sidebar control, so this doesn't need to be
+   a menu of its own.
+
+   VitePress doesn't know that. Its nav screen assumes a full top-nav
+   menu above the switcher, centres a 288px column, pads the bottom by
+   96px, stretches to the bottom of the screen, and centres the social
+   icons — `VPSocialLinks` is `justify-content: center`. With `nav: []`
+   the menu renders empty, and what's left is a language row at the
+   column's left edge with a lone GitHub icon floating in the middle of
+   a mostly empty screen, which is what Akbar saw on his phone.
+
+   So the screen becomes the small sheet its contents deserve: as tall
+   as its two rows, edge to edge under the tabs, both rows sharing the
+   header's left padding and one icon axis. */
+#VPNavScreen {
+	bottom: auto;
+	padding: 0;
+	border-bottom: 1px solid var(--sl-color-hairline-light);
+	box-shadow: var(--sl-shadow-md);
+}
+#VPNavScreen > .container {
+	max-width: none;
+	margin: 0;
+	padding: 0.375rem 0 0.625rem;
+}
+/* No top-nav menu to show, and no 24px gap where it would have been. */
+#VPNavScreen .VPNavScreenMenu { display: none; }
+#VPNavScreen :is(.translations, .social-links) { margin-top: 0; }
+
+/* Both rows: same height, same left edge as the logo above them
+   (`.VPNavBar .wrapper` pads 1.5rem on that side), same 20px icon
+   column, so the icons line up whatever the language is called. */
+#VPNavScreen .VPNavScreenTranslations { height: auto; }
+#VPNavScreen .VPNavScreenTranslations > .title,
+#VPNavScreen .VPNavScreenSocialLinks .VPSocialLink {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	min-height: 3.25rem;
+	padding-inline: 1.5rem;
+	font-size: 0.9375rem;
+	font-weight: 500;
+	color: var(--sl-color-white);
+	text-align: start;
+}
+#VPNavScreen .VPNavScreenTranslations > .title:hover,
+#VPNavScreen .VPNavScreenSocialLinks .VPSocialLink:hover { background: var(--v-hover-bg); }
+#VPNavScreen .VPNavScreenTranslations .icon.lang {
+	margin-right: 0;
+	width: 20px;
+	font-size: 20px;
+	flex: none;
+	color: var(--sl-color-gray-3);
+}
+#VPNavScreen .VPNavScreenTranslations .icon.chevron {
+	margin-left: auto;
+	font-size: 16px;
+	color: var(--sl-color-gray-3);
+	transition: transform 0.15s ease;
+}
+/* The icon itself is a right chevron rotated 90deg, so open is -90deg,
+   not 180 — that one points left. */
+#VPNavScreen .VPNavScreenTranslations.open .icon.chevron { transform: rotate(-90deg); }
+
+/* The other languages, indented to the label rather than the icon, and
+   tall enough to tap without aiming. The list stays in the DOM when
+   collapsed, so it's the height that hides it. */
+#VPNavScreen .VPNavScreenTranslations .list {
+	display: none;
+	padding: 0 0 0.375rem calc(1.5rem + 20px + 0.75rem);
+}
+#VPNavScreen .VPNavScreenTranslations.open .list { display: block; }
+#VPNavScreen .VPNavScreenTranslations .list .link {
+	display: flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding-inline-end: 1.5rem;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	color: var(--sl-color-gray-2);
+}
+#VPNavScreen .VPNavScreenTranslations .list .link:hover { color: var(--sl-color-white); }
+
+/* GitHub as a row, not an orphan icon. The label is a proper noun, so
+   it's "GitHub" in English, Indonesian, and Mandarin alike; the link
+   already carries that name for screen readers, and this just shows it
+   to everyone else. */
+#VPNavScreen .VPNavScreenSocialLinks {
+	justify-content: flex-start;
+	border-top: 1px solid var(--sl-color-hairline);
+	margin-inline: 1.5rem;
+	padding-top: 0.375rem;
+}
+#VPNavScreen .VPNavScreenSocialLinks .VPSocialLink {
+	justify-content: flex-start;
+	margin-inline: -1.5rem;
+	width: calc(100% + 3rem);
+}
+#VPNavScreen .VPNavScreenSocialLinks .VPSocialLink::after { content: 'GitHub'; }
+#VPNavScreen .VPNavScreenSocialLinks .VPSocialLink > [class^='vpi-social-'] {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	color: var(--sl-color-gray-3);
+}
