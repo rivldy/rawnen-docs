@@ -1,5 +1,6 @@
 <script setup>
 import DiscordMockup from './DiscordMockup.vue'
+import HeroCat from './HeroCat.vue'
 import Mark from './Mark.vue'
 import { site } from '../site.config.ts'
 </script>
@@ -28,6 +29,7 @@ import { site } from '../site.config.ts'
 			link to click
 		</p>
 	</div>
+	<HeroCat class="v-hero__cat" />
 	<figure class="v-hero__banner">
 		<picture>
 			<source media="(max-width: 63.99rem)" srcset="/rawnen-warung-mobile.svg" width="768" height="512" />
@@ -458,6 +460,17 @@ import { site } from '../site.config.ts'
 		margin: 2.5rem 0 0;
 	}
 
+	/* The cat sits at the seam, to the right of the buttons where the
+	   banner's fade has already dissolved into street. That's the one spot
+	   in the hero that belongs to neither the copy nor the scene, so he
+	   doesn't cover the bowl, the sleeping cat, or a single word — he's
+	   standing in the road in front of his own warung. */
+	.v-hero__cat {
+		position: relative;
+		z-index: 3;
+		width: 9rem;
+	}
+
 	.v-hero__banner img {
 		display: block;
 		width: 100%;
@@ -497,6 +510,13 @@ import { site } from '../site.config.ts'
 			mask-composite: intersect;
 		}
 
+		.v-hero__cat {
+			position: absolute;
+			left: 30rem;
+			bottom: -0.5rem;
+			width: 13.75rem;
+		}
+
 		/* A soft broth scrim behind the copy, in case a lantern glow ever
 		   reaches the text on an in-between width. */
 		.v-hero__copy::before {
@@ -513,7 +533,21 @@ import { site } from '../site.config.ts'
 		}
 	}
 
+	@media (min-width: 64rem) and (max-width: 76rem) {
+		.v-hero__cat {
+			left: 28.5rem;
+			width: 10.75rem;
+		}
+	}
+
 	@media (max-width: 63.99rem) {
+		/* No seam to sit at once the hero stacks, so he perches on the top
+		   edge of the warung instead, overlapping the fade. */
+		.v-hero__cat {
+			width: 8.5rem;
+			margin: 0.75rem 0.25rem -4.25rem auto;
+		}
+
 		/* Stacked: copy first, then the warung full-bleed with its top and
 		   bottom dissolving into the page. */
 		.v-hero__banner {
