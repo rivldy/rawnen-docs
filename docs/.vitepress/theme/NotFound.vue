@@ -1,11 +1,16 @@
+<script setup>
+import { useLanding } from './locales/index.ts'
+const { t, l } = useLanding()
+</script>
+
 <template>
   <section class="v-404">
     <p class="v-eyebrow">404</p>
-    <h1 id="_top">Nothing's written down here.</h1>
-    <p class="v-404__sub">Page not found. The section tabs above still work.</p>
+    <h1 id="_top">{{ t.notFound.h1 }}</h1>
+    <p class="v-404__sub">{{ t.notFound.sub }}</p>
     <div class="v-404__actions">
-      <a href="/" class="v-btn v-btn--primary">Back to the homepage</a>
-      <a href="/getting-started/invite" class="v-btn v-btn--outline v-btn--docs">Getting started</a>
+      <a :href="l('/')" class="v-btn v-btn--primary">{{ t.notFound.home }}</a>
+      <a :href="l('/getting-started/invite')" class="v-btn v-btn--outline v-btn--docs">{{ t.notFound.start }}</a>
     </div>
   </section>
 </template>
@@ -38,8 +43,7 @@
   gap: 0.75rem;
   margin-top: 2.25rem;
 }
-/* The outline button is tuned for the dark homepage; on a docs page it
-   has to follow the theme instead. */
+/* Slightly quieter than the homepage outline button. */
 .v-btn--docs {
   border-color: var(--sl-color-gray-5);
   color: var(--sl-color-white);

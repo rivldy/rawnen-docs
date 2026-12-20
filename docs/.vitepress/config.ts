@@ -1,6 +1,10 @@
-import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 import { site } from './site.config.ts'
+import { localePrefix, pages, sections, type Locale, type PageKey } from './sections.ts'
+import { en } from './theme/locales/en.ts'
+import { id } from './theme/locales/id.ts'
+import { zh } from './theme/locales/zh.ts'
+import { languageScript } from './language.ts'
 
 // VitePress on Node and pnpm, ported from Astro Starlight. The reason is mundane and
 // worth recording: Starlight's search is Pagefind, Pagefind ships a native
@@ -9,117 +13,164 @@ import { site } from './site.config.ts'
 // plain JavaScript, so the search index no longer depends on how new the
 // build machine is. See the README for what native binaries are still in
 // the tree (esbuild, Rollup) and what they need.
-export default defineConfig({
-  title: 'Rawnen',
-  description:
-    'Documentation for Rawnen, a Discord bot for server moderation and anime & manga.',
-  lang: 'en-US',
-  cleanUrls: true,
-  // A dead internal link should fail the build, not ship quietly.
-  ignoreDeadLinks: false,
-  sitemap: { hostname: site.url },
-  head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
-    ['meta', { name: 'theme-color', content: '#161412' }],
-  ],
-  markdown: {
-    // Code blocks stay dark in both themes, the way the Starlight site had
-    // them. Every block in these docs is a slash command someone is about
-    // to type into Discord, and Discord is where they're headed, so a
-    // light-mode inversion would only make the command look less like the
-    // place it belongs.
-    theme: 'vitesse-dark',
+
+const landing = { en, id, zh }
+
+const ui = {
+  en: {
+    description: 'Documentation for Rawnen, a Discord bot for server moderation and anime & manga.',
+    outline: 'On this page', prev: 'Previous', next: 'Next', menu: 'Menu',
+    returnToTop: 'Return to top', langMenu: 'Change language', skip: 'Skip to content',
+    search: { button: { buttonText: 'Search', buttonAriaLabel: 'Search' },
+      modal: { displayDetails: 'Display detailed list', resetButtonTitle: 'Reset search',
+        backButtonTitle: 'Close search', noResultsText: 'No results for',
+        footer: { selectText: 'to select', navigateText: 'to navigate', closeText: 'to close' } } },
   },
-  themeConfig: {
-    // The mark and the DOCS label come from theme slots in Layout.vue.
+  id: {
+    description: 'Dokumentasi Rawnen, bot Discord untuk moderasi server dan anime & manga.',
+    outline: 'Di halaman ini', prev: 'Sebelumnya', next: 'Berikutnya', menu: 'Menu',
+    returnToTop: 'Kembali ke atas', langMenu: 'Ganti bahasa', skip: 'Lewati ke isi',
+    search: { button: { buttonText: 'Cari', buttonAriaLabel: 'Cari' },
+      modal: { displayDetails: 'Tampilkan daftar rinci', resetButtonTitle: 'Ulang pencarian',
+        backButtonTitle: 'Tutup pencarian', noResultsText: 'Tidak ada hasil untuk',
+        footer: { selectText: 'untuk memilih', navigateText: 'untuk berpindah', closeText: 'untuk menutup' } } },
+  },
+  zh: {
+    description: 'Rawnen 文档：一个负责服务器管理与动画、漫画的 Discord 机器人。',
+    outline: '本页内容', prev: '上一页', next: '下一页', menu: '菜单',
+    returnToTop: '返回顶部', langMenu: '切换语言', skip: '跳到内容',
+    search: { button: { buttonText: '搜索', buttonAriaLabel: '搜索' },
+      modal: { displayDetails: '显示详细列表', resetButtonTitle: '重置搜索',
+        backButtonTitle: '关闭搜索', noResultsText: '没有找到',
+        footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' } } },
+  },
+} as const
+
+const sidebarKeys: PageKey[][] = [
+  ['invite', 'permissions', 'firstSetup'],
+  ['automod', 'manual', 'modlog'],
+  ['lookup', 'seasons', 'discovery', 'watchlist', 'quiz', 'explicit'],
+  ['commands'],
+  ['privacy', 'terms'],
+]
+
+function themeConfig(locale: Locale) {
+  const t = ui[locale]
+  const p = localePrefix[locale]
+  return {
     siteTitle: 'Rawnen',
     // No top nav menu: the section tabs under the header do that job, and
     // two navigations saying the same thing would just crowd the search.
     nav: [],
-    socialLinks: [{ icon: 'github', link: site.github, ariaLabel: 'GitHub' }],
+    socialLinks: [{ icon: 'github' as const, link: site.github, ariaLabel: 'GitHub' }],
+    outline: { level: [2, 3] as [number, number], label: t.outline },
+    docFooter: { prev: t.prev, next: t.next },
+    sidebarMenuLabel: t.menu,
+    returnToTopLabel: t.returnToTop,
+    langMenuLabel: t.langMenu,
+    skipToContentLabel: t.skip,
+    // Explicit rather than generated, in the order the old site's
+    // `sidebar.order` frontmatter produced.
+    sidebar: sections.map((section, i) => ({
+      text: section.label[locale],
+      collapsed: false,
+      items: sidebarKeys[i].map((key) => ({ text: pages[key][locale], link: p + pages[key].path })),
+    })),
+  }
+}
+
+/**
+ * Searchable text for a landing page, straight from its string dictionary,
+ * so the index can't drift from what's on screen. Headings carry the same
+ * anchor ids the component renders, in every language.
+ */
+function landingHtml(locale: Locale) {
+  const t = landing[locale]
+  const esc = (s: string) => s.replace(/<[^>]+>/g, ' ')
+  const head = (id: string, text: string) =>
+    `<h2>${esc(text)}<a href="#${id}" aria-hidden="true"></a></h2>`
+  const para = (s: string) => `<p>${esc(s)}</p>`
+  return [
+    `<h1>${esc(t.hero.line1)} ${esc(t.hero.line2)}<a href="#_top" aria-hidden="true"></a></h1>`,
+    para(t.hero.sub),
+    ...t.stats.map((s) => para(`${s.value} ${s.label}`)),
+    head('one-rule-explains-most-of-the-rest', t.temperament.h2),
+    para(t.temperament.sub),
+    ...t.temperament.principles.map((pr) => para(pr.html)),
+    head('two-jobs-one-set-of-manners', t.features.h2),
+    para(t.features.sub),
+    ...t.features.cards.flatMap((c) => [para(`${c.eyebrow}. ${c.h3}`), para(c.p), ...c.items.map(para)]),
+    head('setup-is-short-the-order-matters-a-little', t.setup.h2),
+    para(t.setup.sub),
+    ...t.setup.steps.map((s) => para(`${s.h3}. ${esc(s.html)}`)),
+    head('start-from-the-question-you-have', t.next.h2),
+    ...t.next.rows.map((r) => para(`${r.q} ${r.a}`)),
+    head('two-parts-of-these-docs-aren-t-finished', t.unfinished.h2),
+    ...t.unfinished.items.map((i) => para(`${i.h3}. ${esc(i.html)}`)),
+    head('start-with-the-modlog', t.closing.before + t.closing.accent),
+    para(t.closing.p),
+  ].join('\n')
+}
+
+export default defineConfig({
+  title: 'Rawnen',
+  description: ui.en.description,
+  lang: 'en-US',
+  // One theme. The landing used to stay dark while the switch happily
+  // flipped the docs behind it, which read as a broken toggle — so the
+  // toggle is gone and dark is forced, stale localStorage included.
+  appearance: 'force-dark',
+  cleanUrls: true,
+  ignoreDeadLinks: false,
+  sitemap: { hostname: site.url },
+  head: [
+    // Before anything paints: first-time visitors land in their device's
+    // language, and anyone who has chosen by hand is left alone.
+    ['script', {}, languageScript],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['meta', { name: 'theme-color', content: '#17100d' }],
+  ],
+  markdown: { theme: 'vitesse-dark' },
+  locales: {
+    root: { label: 'English', lang: 'en-US', description: ui.en.description, themeConfig: themeConfig('en') },
+    id: { label: 'Bahasa Indonesia', lang: 'id-ID', link: '/id/', description: ui.id.description, themeConfig: themeConfig('id') },
+    zh: { label: '简体中文', lang: 'zh-CN', link: '/zh/', description: ui.zh.description, themeConfig: themeConfig('zh') },
+  },
+  themeConfig: {
     search: {
       provider: 'local',
       options: {
         detailedView: 'auto',
         // The homepage is a Vue component, and local search only sees
-        // Markdown — without this, the landing page simply wouldn't be
-        // in the index. Feed the indexer the component's own template so
-        // the searchable words can't drift from the visible ones.
+        // Markdown — without this, the landing pages wouldn't be indexed.
         _render(src, env, md) {
-          const html = md.render(src, env)
-          if (env.relativePath !== 'index.md') return html
-          const landing = readFileSync(new URL('./theme/Landing.vue', import.meta.url), 'utf8')
-          const template = landing.match(/<template>([\s\S]*)<\/template>/)?.[1] ?? ''
-          return template
-            .replace(/<(DiscordMockup|Mark)\b[^>]*\/>/g, '')
-            .replace(/\s:[a-z-]+="[^"]*"/g, '')
-            .replace(/<svg[\s\S]*?<\/svg>/g, '')
-            // The indexer splits pages on headings that carry an anchor
-            // link, which Markdown adds and a Vue template doesn't.
-            .replace(
-              /<(h[123])(?:\s+id="([^"]+)")?[^>]*>([\s\S]*?)<\/\1>/g,
-              (_m, tag, id, inner) =>
-                `<${tag}>${inner}<a href="#${id ?? inner.replace(/<[^>]+>/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" aria-hidden="true"></a></${tag}>`
-            )
+          if (env.relativePath === 'index.md') return landingHtml('en')
+          if (env.relativePath === 'id/index.md') return landingHtml('id')
+          if (env.relativePath === 'zh/index.md') return landingHtml('zh')
+          return md.render(src, env)
+        },
+        locales: {
+          root: { translations: ui.en.search },
+          id: { translations: ui.id.search },
+          zh: { translations: ui.zh.search },
         },
         miniSearch: {
+          options: {
+            // MiniSearch splits on spaces by default, which makes a whole
+            // Chinese sentence one token. Intl.Segmenter is in Node and
+            // every modern browser, so Mandarin search works without a
+            // new dependency. Self-contained on purpose: VitePress
+            // serializes this function into the client.
+            tokenize: (text: string) => {
+              const seg = new (Intl as any).Segmenter('zh', { granularity: 'word' })
+              return [...seg.segment(text.toLowerCase())]
+                .filter((x: any) => x.isWordLike)
+                .map((x: any) => x.segment)
+            },
+          },
           searchOptions: { fuzzy: 0.2, prefix: true, boost: { title: 4, text: 2, titles: 1 } },
         },
       },
     },
-    outline: { level: [2, 3], label: 'On this page' },
-    docFooter: { prev: 'Previous', next: 'Next' },
-    sidebarMenuLabel: 'Menu',
-    returnToTopLabel: 'Return to top',
-    darkModeSwitchLabel: 'Appearance',
-    lightModeSwitchTitle: 'Switch to light theme',
-    darkModeSwitchTitle: 'Switch to dark theme',
-    // Explicit rather than generated, in the order the old site's
-    // `sidebar.order` frontmatter produced.
-    sidebar: [
-      {
-        text: 'Getting Started',
-        collapsed: false,
-        items: [
-          { text: 'Invite the bot', link: '/getting-started/invite' },
-          { text: 'Permissions', link: '/getting-started/permissions' },
-          { text: 'First setup', link: '/getting-started/first-setup' },
-        ],
-      },
-      {
-        text: 'Moderation',
-        collapsed: false,
-        items: [
-          { text: 'Automod', link: '/moderation/automod' },
-          { text: 'Manual moderation', link: '/moderation/manual-moderation' },
-          { text: 'The modlog', link: '/moderation/modlog' },
-        ],
-      },
-      {
-        text: 'Anime & Manga',
-        collapsed: false,
-        items: [
-          { text: 'Lookup and search', link: '/anime-manga/lookup' },
-          { text: 'Seasons and schedule', link: '/anime-manga/seasons-schedule' },
-          { text: 'Discovery', link: '/anime-manga/discovery' },
-          { text: 'Watchlists and alerts', link: '/anime-manga/watchlist-and-alerts' },
-          { text: 'Quiz and versus', link: '/anime-manga/quiz-versus' },
-          { text: 'Explicit content and sharing', link: '/anime-manga/explicit-content' },
-        ],
-      },
-      {
-        text: 'Command Reference',
-        collapsed: false,
-        items: [{ text: 'Command reference', link: '/reference/commands' }],
-      },
-      {
-        text: 'Legal',
-        collapsed: false,
-        items: [
-          { text: 'Privacy Policy', link: '/legal/privacy' },
-          { text: 'Terms of Service', link: '/legal/terms' },
-        ],
-      },
-    ],
   },
 })

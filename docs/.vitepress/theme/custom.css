@@ -10,12 +10,9 @@
  * energy, seinen is the restraint, so the brights stay sparing.
  *
  * Chili red-orange on dark brown looks great and fails AA if you let it,
- * so the text colours aren't the brand hex. #d94f26 is 3.49:1 on the
- * light page and 4.96:1 on the dark one, which only passes at large
- * sizes in light mode. Links and labels therefore use #b9340f in light
- * (5.42:1) and #ffb08a in dark, the primary button is #c23c12 under
- * white (5.32:1), and the exact chili appears where contrast isn't
- * load-bearing — borders, glows, embed edges, the hero headline.
+ * so text doesn't use the brand hex: links are #ffb08a, the primary
+ * button is #c23c12 under white (5.32:1), and the exact chili appears
+ * where contrast isn't load-bearing.
  *
  * Ported from the Starlight site, then renamed from Variance to Rawnen.
  * The `--sl-*` names came across with the values, because renaming forty
@@ -37,9 +34,10 @@
 	--v-success: #6fa860;
 
 	--v-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo,
-		Consolas, monospace;
+		Consolas, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', monospace;
 	--v-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-		Roboto, 'Helvetica Neue', Arial, sans-serif;
+		Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC', 'PingFang SC',
+		'Microsoft YaHei', sans-serif;
 
 	/* Two header rows: chrome, then section tabs. `--vp-nav-height` has to
 	   cover both, because the sidebar, outline, and mobile local nav all
@@ -57,70 +55,10 @@
 	:root { --v-header-top: 3.75rem; }
 }
 
-/* ----------------------------------------------------------------- light */
+/* One theme: dark. Akbar asked for the switch to go entirely rather
+   than a landing that ignored it, so these are simply the tokens. */
 
 :root {
-	--sl-color-white: #241612; /* headings */
-	--sl-color-gray-1: #2f1e15;
-	--sl-color-gray-2: #4a3428; /* body */
-	--sl-color-gray-3: #6f5747; /* muted */
-	--sl-color-gray-4: #9a8269;
-	--sl-color-gray-5: #cdbb9c;
-	--sl-color-gray-6: #eee1cc;
-	--sl-color-gray-7: #f3ead9;
-	--sl-color-black: #fbf4e6; /* page */
-
-	--sl-color-text: var(--sl-color-gray-2);
-	--sl-color-bg: var(--sl-color-black);
-	--sl-color-bg-nav: #fbf4e6;
-	--sl-color-bg-sidebar: var(--sl-color-black);
-	--sl-color-bg-inline-code: #f0e4cf;
-	--sl-color-hairline: #e0cfb2;
-	--sl-color-hairline-light: #e6d8bf;
-	--sl-color-hairline-shade: #e0cfb2;
-	--sl-color-backdrop-overlay: rgba(47, 30, 21, 0.55);
-
-	--sl-color-accent-low: #fbe3d3;
-	--sl-color-accent: #c23c12;
-	--sl-color-accent-high: #8a2a0a;
-	--sl-color-text-accent: #b9340f;
-	--sl-color-bg-accent: #c23c12;
-	--sl-color-text-invert: #ffffff;
-
-	--v-surface: #ffffff;
-	--v-surface-raised: #f3ead9;
-	--v-table-head: #f0e6d3;
-	--v-active-bg: #fbe3d3;
-	--v-active-text: #8a2a0a;
-	--v-hover-bg: #f1e7d4;
-	--v-code-text: #7a2408;
-	--v-focus: #b9340f;
-	--v-dot: rgba(36, 22, 17, 0.08);
-
-	--sl-color-blue-low: #e3e9f2;
-	--sl-color-blue: #2e4a7a;
-	--sl-color-blue-high: #243a61;
-	--sl-color-purple-low: #fbe3d3;
-	--sl-color-purple: #c23c12;
-	--sl-color-purple-high: #8a2a0a;
-	--sl-color-orange-low: #fbe9cf;
-	--sl-color-orange: #8a5a08;
-	--sl-color-orange-high: #734a06;
-	--sl-color-red-low: #f9e0d8;
-	--sl-color-red: #a52e0d;
-	--sl-color-red-high: #84260a;
-	--sl-color-green-low: #e6ecd8;
-	--sl-color-green: #35602c;
-	--sl-color-green-high: #2c5124;
-
-	--sl-shadow-sm: 0 1px 2px rgba(47, 30, 21, 0.06);
-	--sl-shadow-md: 0 8px 24px rgba(47, 30, 21, 0.08);
-	--sl-shadow-lg: 0 24px 64px rgba(47, 30, 21, 0.14);
-}
-
-/* ------------------------------------------------------------------ dark */
-
-.dark {
 	--sl-color-white: #f3dfb8; /* headings */
 	--sl-color-gray-1: #e6d2b0;
 	--sl-color-gray-2: #dcc7a8; /* body */
@@ -180,8 +118,7 @@
 
 /* ------------------------------------------------- VitePress variable map */
 
-:root,
-.dark {
+:root {
 	--vp-c-bg: var(--sl-color-bg);
 	--vp-c-bg-alt: var(--sl-color-bg);
 	--vp-c-bg-elv: var(--v-surface);
@@ -287,6 +224,15 @@ body {
 .VPNavBar .divider { display: none; }
 .VPNavBar.has-sidebar .title { background: transparent !important; }
 .VPNavBar .content-body { background: transparent !important; }
+/* The language flyout hangs off the chrome row too. VitePress positions it
+   from --vp-nav-height, which here covers both rows, so without this the
+   menu floats a row too low with the tabs running through the gap. */
+.VPNavBar .VPFlyout .button { height: var(--v-header-top); }
+.VPNavBar .VPFlyout .text { line-height: var(--v-header-top); }
+.VPNavBar .VPFlyout .menu { top: calc(var(--v-header-top) - 6px); z-index: 40; }
+/* The flyout's own heading is also a .title, so the chrome-row height above
+   would stretch it to a full header and hide it behind the tabs. */
+.VPNavBar .VPFlyout .VPMenu .title { height: auto !important; }
 
 /* VitePress centres the nav in the layout width and gives the sidebar its
    own column on top of that. The old site ran the header edge to edge, so
@@ -368,7 +314,6 @@ body {
 }
 .VPSocialLink { color: var(--sl-color-gray-3); }
 .VPSocialLink:hover { color: var(--sl-color-white); }
-.VPSwitch { border: 1px solid var(--sl-color-hairline-light); background: var(--v-surface-raised); }
 
 /* Local search modal */
 .VPLocalSearchBox .shell {
@@ -561,7 +506,7 @@ body {
 .vp-doc .custom-block a { color: var(--sl-color-text-accent); }
 .vp-doc .custom-block code { color: var(--v-code-text); background: var(--sl-color-bg-inline-code); }
 
-/* Code blocks stay dark in both themes (see `markdown.theme` in config). */
+/* Code blocks, darker than the page (see `markdown.theme` in config). */
 .vp-doc div[class*='language-'] {
 	border: 1px solid #3d2c20;
 	border-radius: 0.5rem;
@@ -703,3 +648,16 @@ body {
 .VPNavScreen { background: var(--sl-color-bg-nav); top: var(--vp-nav-height) !important; }
 .VPNavBar, .VPNavBar:not(.home), .VPNavBar.home { background: var(--sl-color-bg-nav) !important; }
 .VPSidebarGroup { border-top: 0 !important; padding-top: 0 !important; }
+
+/* JetBrains Mono and Inter have no CJK glyphs, so Mandarin falls through
+   to the system CJK face in the stacks above. The wide tracking that makes
+   Latin eyebrows look deliberate just pulls Chinese labels apart, and
+   negative tracking on display type crowds them, so both ease off. */
+html[lang^='zh'] :is(.v-eyebrow, .VPSidebarItem.level-0 > .item > .text,
+	.VPDocAsideOutline .outline-title, .vp-doc th, .vp-doc .custom-block .custom-block-title) {
+	letter-spacing: 0.06em;
+}
+html[lang^='zh'] :is(h1, .v-landing h2, .v-card h3, .vp-doc h2, .vp-doc h3) {
+	letter-spacing: 0;
+}
+html[lang^='zh'] .vp-doc { line-height: 1.8; }
